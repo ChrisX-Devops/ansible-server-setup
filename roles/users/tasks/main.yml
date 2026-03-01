@@ -1,0 +1,20 @@
+---
+- name: Create admin user
+  user:
+    name: admin
+    groups: sudo
+    shell: /bin/bash
+    create_home: yes
+
+- name: Add SSH key for admin user
+  authorized_key:
+    user: admin
+    key: "{{ lookup('file', 'files/admin_ssh_key.pub') }}"
+  ignore_errors: yes
+
+- name: Configure passwordless sudo for admin
+  lineinfile:
+    path: /etc/sudoers.d/admin
+    line: 'admin ALL=(ALL) NOPASSWD:ALL'
+    create: yes
+    validate: 'visudo -cf %s'

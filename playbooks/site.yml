@@ -1,0 +1,9 @@
+---
+- name: Configure and harden web server
+  hosts: webservers
+  become: yes
+  
+  roles:
+    - common
+    - security
+    - users

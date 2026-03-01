@@ -1,0 +1,57 @@
+---
+- name: Install OpenSSH server
+  apt:
+    name: openssh-server
+    state: present
+
+- name: Configure UFW - Allow SSH (port 22)
+  ufw:
+    rule: allow
+    port: '22'
+    proto: tcp
+
+- name: Configure UFW - Allow HTTP (port 80)
+  ufw:
+    rule: allow
+    port: '80'
+    proto: tcp
+
+- name: Configure UFW - Allow HTTPS (port 443)
+  ufw:
+    rule: allow
+    port: '443'
+    proto: tcp
+
+- name: Enable UFW with deny default
+  ufw:
+    state: enabled
+    policy: deny
+
+- name: Check if sshd_config exists
+  stat:
+    path: /etc/ssh/sshd_config
+  register: sshd_config
+
+- name: Secure SSH - Disable root login
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?PermitRootLogin'
+    line: 'PermitRootLogin no'
+    backup: yes
+  notify: restart ssh
+  when: sshd_config.stat.exists
+
+- name: Secure SSH - Disable password authentication
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?PasswordAuthentication'
+    line: 'PasswordAuthentication no'
+    backup: yes
+  notify: restart ssh
+  when: sshd_config.stat.exists
+
+- name: Ensure fail2ban is running
+  service:
+    name: fail2ban
+    state: started
+    enabled: yes
